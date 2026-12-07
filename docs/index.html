@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Comando — Entrar</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #0e1117; color: #e8ecf4; font-family: "Segoe UI", system-ui, sans-serif; padding: 16px; }
+  .card { width: 100%; max-width: 560px; background: #181f2c; border: 1px solid #283245;
+          border-radius: 12px; padding: 28px; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  h1 span { color: #5b8cff; }
+  p.sub { margin: 0 0 20px; color: #8891a5; font-size: 14px; }
+  label { display: block; font-size: 13px; color: #8891a5; margin-bottom: 6px; }
+  input { width: 100%; padding: 12px; font-size: 16px; letter-spacing: 2px; text-transform: uppercase;
+          background: #202939; color: #e8ecf4; border: 1px solid #283245; border-radius: 8px; }
+  input:focus { outline: none; border-color: #5b8cff; }
+  button { width: 100%; margin-top: 14px; padding: 12px; font-size: 15px; font-weight: bold;
+           background: #5b8cff; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+  button:hover { background: #7aa2ff; }
+  button.secondary { background: #202939; color: #e8ecf4; }
+  .erro { display: none; margin-top: 14px; padding: 10px 12px; border-radius: 8px;
+          background: #2a0b10; color: #f87171; font-size: 14px; }
+  #resultado { display: none; margin-top: 20px; }
+  .ok { color: #34d399; font-weight: bold; margin-bottom: 10px; }
+  code { display: block; white-space: pre-wrap; word-break: break-all; background: #0e1117;
+         border: 1px solid #283245; border-radius: 8px; padding: 12px; font-size: 13px; }
+  .nota { color: #8891a5; font-size: 13px; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Painel<span> de Comando</span></h1>
+    <p class="sub">Entre com a chave de entrada para pegar o script. Sem cadastro.</p>
+    <form id="form">
+      <label for="chave">Chave de entrada</label>
+      <input id="chave" type="password" autocomplete="current-password" placeholder="XXXXXXXX" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <div class="erro" id="erro">Chave invalida.</div>
+    <div id="resultado">
+      <div class="ok">Login OK. Execute esta linha no executor (Wave):</div>
+      <code id="loadstring"></code>
+      <button class="secondary" id="copiar" type="button">Copiar loadstring</button>
+      <p class="nota">O painel e o tunel precisam estar abertos. Se o cliente ja estiver rodando,
+      execute <b>getgenv().PainelComandoParar()</b> antes.</p>
+    </div>
+  </div>
+<script>
+  const HASH_OK = "3763f02379ea144b329ef0c0d4af9578add410797cfb4f60a56910c087399780";
+  const LOADSTRING = 'loadstring(game:HttpGet("https://gist.githubusercontent.com/yMrzXZ/15e3285c3a0919fe5e6da75aa578d91e/raw/client.lua"))()';
+  async function sha256(texto) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const erro = document.getElementById("erro");
+    const resultado = document.getElementById("resultado");
+    erro.style.display = "none";
+    resultado.style.display = "none";
+    const chave = document.getElementById("chave").value.trim().toUpperCase();
+    const hash = await sha256(chave);
+    if (hash !== HASH_OK) {
+      erro.style.display = "block";
+      return;
+    }
+    document.getElementById("loadstring").textContent = LOADSTRING;
+    resultado.style.display = "block";
+  });
+  document.getElementById("copiar").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(LOADSTRING); } catch (err) {}
+  });
+</script>
+</body>
+</html>
