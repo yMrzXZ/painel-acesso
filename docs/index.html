@@ -49,12 +49,10 @@
     </div>
   </div>
 <script>
-  const HASH_OK = "3763f02379ea144b329ef0c0d4af9578add410797cfb4f60a56910c087399780";
-  const LOADSTRING = 'loadstring(game:HttpGet("https://gist.githubusercontent.com/yMrzXZ/15e3285c3a0919fe5e6da75aa578d91e/raw/client.lua"))()';
-  async function sha256(texto) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
+  // A chave e validada no servidor do painel (sem cadastro):
+  // a pagina nao guarda nem a chave nem o loadstring.
+  const PAINEL = "https://clean-specific-thermal-appendix.trycloudflare.com";
+  let textoLs = "";
   document.getElementById("form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const erro = document.getElementById("erro");
@@ -62,16 +60,28 @@
     erro.style.display = "none";
     resultado.style.display = "none";
     const chave = document.getElementById("chave").value.trim().toUpperCase();
-    const hash = await sha256(chave);
-    if (hash !== HASH_OK) {
+    try {
+      const r = await fetch(PAINEL + "/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: chave })
+      });
+      const dados = await r.json();
+      if (!dados.ok) {
+        erro.textContent = dados.error || "Chave invalida.";
+        erro.style.display = "block";
+        return;
+      }
+      textoLs = dados.loadstring;
+      document.getElementById("loadstring").textContent = textoLs;
+      resultado.style.display = "block";
+    } catch (err) {
+      erro.textContent = "Painel offline ou tunel fechado. Tente de novo mais tarde.";
       erro.style.display = "block";
-      return;
     }
-    document.getElementById("loadstring").textContent = LOADSTRING;
-    resultado.style.display = "block";
   });
   document.getElementById("copiar").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(LOADSTRING); } catch (err) {}
+    try { await navigator.clipboard.writeText(textoLs); } catch (err) {}
   });
 </script>
 </body>
