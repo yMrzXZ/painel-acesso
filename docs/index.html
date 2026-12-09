@@ -28,6 +28,13 @@
   code { display: block; white-space: pre-wrap; word-break: break-all; background: #0e1117;
          border: 1px solid #283245; border-radius: 8px; padding: 12px; font-size: 13px; }
   .nota { color: #8891a5; font-size: 13px; margin-top: 12px; }
+  .rodape { margin-top: 22px; padding-top: 16px; border-top: 1px solid #283245;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            color: #8891a5; font-size: 13px; flex-wrap: wrap; }
+  .rodape a { color: #5b8cff; text-decoration: none; }
+  .rodape a:hover { text-decoration: underline; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+         background: #34d399; margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -47,14 +54,19 @@
       <div class="ok">Login OK. Execute esta linha no executor (Wave):</div>
       <code id="loadstring"></code>
       <button class="secondary" id="copiar" type="button">Copiar loadstring</button>
-      <p class="nota">O painel e o tunel precisam estar abertos. Se o cliente ja estiver rodando,
-      execute <b>getgenv().PainelComandoParar()</b> antes.</p>
+      <p class="nota">O servidor fica online 24h — não precisa do PC do administrador ligado.
+      Se o cliente já estiver rodando, execute <b>getgenv().PainelComandoParar()</b> antes.</p>
+    </div>
+    <div class="rodape">
+      <span><span class="dot"></span>Servidor na nuvem · online 24h</span>
+      <a id="admin-link" href="#">Painel do administrador</a>
     </div>
   </div>
 <script>
   // A chave e validada no servidor do painel (sem cadastro):
   // a pagina nao guarda nem a chave nem o loadstring.
-  const PAINEL = "https://huntington-today-indexed-lcd.trycloudflare.com";
+  const PAINEL = "https://painel-comando.painel-comando.workers.dev";
+  document.getElementById("admin-link").href = PAINEL + "/admin";
   let textoLs = "";
   document.getElementById("form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -80,7 +92,7 @@
       document.getElementById("loadstring").textContent = textoLs;
       resultado.style.display = "block";
     } catch (err) {
-      erro.textContent = "Painel offline ou tunel fechado. Tente de novo mais tarde.";
+      erro.textContent = "Nao foi possivel falar com o servidor. Tente de novo em instantes.";
       erro.style.display = "block";
     }
   });
